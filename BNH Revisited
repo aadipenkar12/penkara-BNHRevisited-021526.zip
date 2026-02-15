@@ -1,0 +1,83 @@
+// This BNH Project was developed by Aadi Penkar! 
+const choices = ['bear', 'ninja', 'hunter'];
+
+// For the Win counters: I made sure to persist across games in session, display after each)!
+// So what I have done here is to clear only when player chooses not to play again!
+let playerWins = 0;
+let computerWins = 0;
+
+// For this function I assign computer choice by random number to select by array index (req 8)!
+function getComputerChoice() {
+    // Then I generate random index 0-2!
+    const randomIndex = Math.floor(Math.random() * choices.length);
+    return choices[randomIndex];
+}
+
+// For my function here I calculate outcome using exact game logic from CA7 (req 3)!
+// Here, Bear beats Ninja, Ninja beats Hunter, and Hunter beats Bear!
+function getOutcome(playerChoice, computerChoice) {
+    // This is my tie case
+    if (playerChoice === computerChoice) {
+        return 'Tie!';
+    }
+    
+    // I have put the player win conditions
+    if (
+        (playerChoice === 'bear' && computerChoice === 'ninja') ||
+        (playerChoice === 'ninja' && computerChoice === 'hunter') ||
+        (playerChoice === 'hunter' && computerChoice === 'bear')
+    ) {
+        playerWins++; // Increment player total wins
+        return 'You win!';
+    }
+    
+    // When the computer wins: then I made the increment counter here!
+    computerWins++;
+    return 'Computer wins!';
+}
+
+// This is my Main game function and is called from button events only!
+// Here I hide the buttons, to show results with choices, outcome, win counts! 
+function playRound(playerChoice) {
+    // Then here I get computer choice via random index
+    const computerChoice = getComputerChoice();
+    
+    // I made sure to update HTML displays for single game results 
+    document.getElementById('playerChoice').textContent = `You chose: ${playerChoice.charAt(0).toUpperCase() + playerChoice.slice(1)}`;
+    document.getElementById('computerChoice').textContent = `Computer chose: ${computerChoice.charAt(0).toUpperCase() + computerChoice.slice(1)}`;
+    document.getElementById('outcome').textContent = getOutcome(playerChoice, computerChoice);
+    
+    // I made sure to display updated win counter ! 
+    document.getElementById('playerWins').textContent = playerWins;
+    document.getElementById('computerWins').textContent = computerWins;
+    
+    // Now what I have done is switch to results view 
+    document.getElementById('choiceButtons').classList.add('hidden');
+    document.getElementById('results').classList.remove('hidden');
+}
+
+// Now I put the play Again function: and then returns to initial page display!
+// Keeps win counters !
+function playAgain() {
+    // Then I hide results, and show buttons and rules 
+    document.getElementById('choiceButtons').classList.remove('hidden');
+    document.getElementById('results').classList.add('hidden');
+}
+
+// Here is my event setup!
+// Wait for DOM load to attach listeners!
+document.addEventListener('DOMContentLoaded', function() {
+    // Add click listeners!
+    const choiceButtons = document.querySelectorAll('#choiceButtons button');
+    choiceButtons.forEach(function(button) {
+        button.addEventListener('click', function() {
+            // Now I extract player choice from data !
+            const playerChoice = this.dataset.choice;
+            // I Call playRound function! 
+            playRound(playerChoice);
+        });
+    });
+    
+    // Here is my play Again button listener
+    document.getElementById('playAgain').addEventListener('click', playAgain);
+});
